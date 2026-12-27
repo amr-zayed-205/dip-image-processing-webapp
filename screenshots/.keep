@@ -1,6 +1,0 @@
-__pycache__/
-*.pyc
-.venv/
-venv/
-deliverables/
-.DS_Store
