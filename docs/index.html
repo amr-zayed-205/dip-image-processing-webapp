@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image Processing Playground · DIP course project</title>
+<meta name="description" content="Digital Image Processing course project: a web app where you pick the result and the code picks the algorithm. NumPy only, no OpenCV.">
+<style>
+  :root{
+    --ink:#12161c; --muted:#5b6470; --line:#e4e7ec; --soft:#f7f8fa;
+    --accent:#1f6feb; --code:#f2f4f7;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:#fff; color:var(--ink);
+    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:56px 24px 80px}
+  .eyebrow{
+    margin:0 0 14px; font-size:.78rem; font-weight:600; letter-spacing:.09em;
+    text-transform:uppercase; color:var(--muted);
+  }
+  h1{font-size:2.1rem; line-height:1.18; letter-spacing:-.015em; margin:0 0 14px}
+  .lead{margin:0 0 22px; font-size:1.075rem; color:#2a3138; max-width:66ch}
+  h2{
+    font-size:1.16rem; letter-spacing:-.01em; margin:52px 0 14px;
+    padding-bottom:8px; border-bottom:1px solid var(--line);
+  }
+  p{margin:0 0 14px}
+  a{color:var(--accent); text-decoration:none}
+  a:hover{text-decoration:underline}
+  .note{
+    margin:26px 0 0; padding:14px 16px; background:var(--soft);
+    border:1px solid var(--line); border-left:3px solid var(--accent);
+    border-radius:6px; font-size:.95rem; color:#333b44;
+  }
+  .note strong{color:var(--ink)}
+  .tablewrap{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 0 8px}
+  table{border-collapse:collapse; width:100%; font-size:.94rem; min-width:560px}
+  caption{caption-side:top; text-align:left; color:var(--muted); font-size:.88rem; padding-bottom:10px}
+  th,td{text-align:left; vertical-align:top; padding:11px 14px; border-bottom:1px solid var(--line)}
+  th{font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:600; background:#fff}
+  tbody tr:nth-child(even){background:#fcfcfd}
+  td:first-child{font-weight:600; width:32%}
+  code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    font-size:.88em; background:var(--code); padding:.12em .38em; border-radius:4px;
+  }
+  pre{
+    margin:0; padding:18px 20px; background:var(--soft); border:1px solid var(--line);
+    border-radius:8px; overflow-x:auto; font-size:.9rem; line-height:1.6;
+  }
+  pre code{background:none; padding:0; font-size:1em}
+  figure{margin:0 0 30px}
+  figure img{
+    display:block; width:100%; height:auto; border:1px solid var(--line);
+    border-radius:8px; background:var(--soft);
+  }
+  figcaption{margin-top:9px; font-size:.9rem; color:var(--muted)}
+  ul{margin:0 0 14px; padding-left:22px}
+  li{margin-bottom:8px}
+  .links{display:flex; flex-wrap:wrap; gap:10px; margin:22px 0 0}
+  .links a{
+    display:inline-block; padding:9px 16px; border:1px solid var(--line); border-radius:6px;
+    font-size:.93rem; font-weight:600; color:var(--ink); background:#fff;
+  }
+  .links a.primary{background:var(--ink); border-color:var(--ink); color:#fff}
+  .links a:hover{text-decoration:none; border-color:#c9ced6}
+  .links a.primary:hover{background:#22282f; border-color:#22282f}
+  footer{
+    margin-top:64px; padding-top:20px; border-top:1px solid var(--line);
+    font-size:.88rem; color:var(--muted);
+  }
+  @media (max-width:560px){
+    .wrap{padding:40px 18px 64px}
+    h1{font-size:1.7rem}
+    .lead{font-size:1rem}
+    h2{margin-top:42px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Digital Image Processing · course project</p>
+    <h1>Image Processing Playground</h1>
+    <p class="lead">
+      You upload a photo, you pick the <strong>result</strong> you want ("remove noise", "detect edges",
+      "separate objects"), and the app chooses the algorithm, runs it, and shows the original and the
+      result side by side with a download button. Every filter is written by hand with NumPy loops and
+      kernels. There is no OpenCV and no ready-made filter anywhere in the project.
+    </p>
+    <div class="note">
+      <strong>This page is a static project page.</strong> GitHub Pages only serves files, so the Flask
+      app is not running here. To use the app, run it locally with the four commands under
+      <a href="#run-it">Run it</a>.
+    </div>
+    <div class="links">
+      <a class="primary" href="https://github.com/amr-zayed-205/dip-image-processing-webapp">Source on GitHub</a>
+      <a href="https://github.com/amr-zayed-205/dip-image-processing-webapp/blob/main/README.md">README</a>
+      <a href="https://github.com/amr-zayed-205/dip-image-processing-webapp/blob/main/app.py">app.py</a>
+    </div>
+  </header>
+
+  <h2>The 11 choices</h2>
+  <div class="tablewrap">
+    <table>
+      <caption>You pick the result. The app picks the algorithm, and where a result has more than one way to get there, you choose between them.</caption>
+      <thead>
+        <tr><th scope="col">You choose</th><th scope="col">What the app runs</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Convert to grayscale</td><td><code>0.299 R + 0.587 G + 0.114 B</code></td></tr>
+        <tr><td>Black &amp; white</td><td>Thresholding, with <code>T</code> on a slider (default 128)</td></tr>
+        <tr><td>Brighter / darker</td><td>Add a bias to every pixel, then clip to 0–255</td></tr>
+        <tr><td>Improve contrast</td><td>Contrast stretching (percentile clip) <em>or</em> histogram equalization (CDF lookup table)</td></tr>
+        <tr><td>Fix dark / bright image</td><td>Gamma correction, <code>s = 255 (r/255)^gamma</code></td></tr>
+        <tr><td>Remove noise</td><td>Median filter <em>or</em> average filter, 3×3 to 9×9</td></tr>
+        <tr><td>Blur / smooth</td><td>Average filter, Gaussian filter, or Butterworth low pass in the frequency domain</td></tr>
+        <tr><td>Detect edges</td><td>Sobel (<code>sqrt(Gx² + Gy²)</code>) <em>or</em> Laplacian (8-neighbour kernel)</td></tr>
+        <tr><td>Sharpen</td><td>Butterworth high-pass sharpening: <code>img + gain × (img − lowpass)</code></td></tr>
+        <tr><td>Frequency filters</td><td>Ideal / Gaussian / Butterworth, low pass and high pass</td></tr>
+        <tr><td>Separate objects</td><td>Edge-based segmentation (Sobel → Otsu threshold → dilation → hole filling) <em>or</em> KNN colour segmentation (<code>k</code> colour centres)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:.92rem;color:#5b6470">
+    RGB and grayscale uploads both work. When a result only makes sense on grey levels (thresholding,
+    edges, segmentation), the app converts the photo to grayscale and says so under the result.
+  </p>
+
+  <h2>Screenshots</h2>
+
+  <figure>
+    <img src="sobel-edges.png" alt="The app after detecting edges with the Sobel operator, original and result side by side" loading="lazy">
+    <figcaption>Detect edges with Sobel. The original stays on the left, the result on the right, and the download button saves the result as a PNG.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="chained-filters.png" alt="Three filters chained: each step runs on the output of the one before it" loading="lazy">
+    <figcaption>Chaining: press <em>Add to chain</em> instead of <em>Apply</em> and each filter runs on the output of the one before it. Any step can be removed.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="segmentation.png" alt="KNN colour segmentation separating the objects in the photo" loading="lazy">
+    <figcaption>Separate objects with KNN colour segmentation. The number of colour centres is a slider.</figcaption>
+  </figure>
+
+  <h2 id="run-it">Run it</h2>
+  <p>You need Python 3.9 or newer, and three packages: Flask, NumPy and Pillow.</p>
+  <pre><code>cd dip-image-processing-webapp
+
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# macOS / Linux:
+source .venv/bin/activate
+
+pip install -r requirements.txt
+python app.py</code></pre>
+  <p style="margin-top:14px">Then open <a href="http://localhost:5000">http://localhost:5000</a> in the browser. Upload a JPG or PNG, or click one of the two sample images under the upload box.</p>
+
+  <h2>How it is built</h2>
+  <ul>
+    <li><strong>Hand-written filters.</strong> Every kernel and every window operation lives in <code>image_processing/</code>. <code>convolve2d()</code> does the multiply-and-add over the padded image, the median filter builds each window with NumPy and takes the median, and the frequency filters build the transfer function <code>H(u, v)</code> themselves before multiplying the FFT.</li>
+    <li><strong>One function per operation.</strong> <code>operations.py</code> maps each of the 11 choices to the functions that carry it out.</li>
+    <li><strong>Bonus items.</strong> Sliders for the threshold, gamma, brightness, filter size, cut-off <code>D0</code>, Butterworth order, sharpening strength, colour groups and edge threshold; an add-noise button (salt &amp; pepper or Gaussian) so the median filter has something to remove; and filter chaining.</li>
+    <li><strong>Tests.</strong> <code>tools/check_algorithms.py</code> runs every algorithm on a colour and a grayscale image plus tiny and odd inputs, and <code>tools/verify_app.py</code> drives the real HTTP routes.</li>
+  </ul>
+
+  <footer>
+    Course project for Digital Image Processing, built by Amr Zayed.
+  </footer>
+
+</div>
+</body>
+</html>
