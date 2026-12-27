@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image Processing Playground &middot; DIP course project</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand">
+      <span class="mark">DIP</span>
+      <div>
+        <h1>Image Processing Playground</h1>
+        <p>Pick the result you want. The app picks the algorithm.</p>
+      </div>
+    </div>
+    <div class="topnote">Digital Image Processing &middot; course project</div>
+  </div>
+</header>
+
+<main class="wrap layout">
+  <aside class="sidebar">
+    <section class="card">
+      <h2><span class="step">1</span>Your image</h2>
+      <label id="dropzone" class="dropzone" for="fileInput">
+        <span class="dz-icon">+</span>
+        <span class="dz-text"><strong>Choose an image</strong><br>JPG or PNG &middot; drag it here</span>
+        <input id="fileInput" type="file" accept="image/png,image/jpeg,image/jpg">
+      </label>
+      <p id="fileInfo" class="fileinfo">Nothing loaded yet.</p>
+      <div class="sample-row">
+        <span class="muted">No photo handy?</span>
+        <button class="linkbtn" data-sample="color">Colour sample</button>
+        <button class="linkbtn" data-sample="gray">Grayscale sample</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">2</span>What do you want?</h2>
+      <div id="goalGrid" class="goals"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">3</span>Fine-tune</h2>
+      <div id="choiceRow" class="choices"></div>
+      <div id="paramRow" class="params"></div>
+      <p id="goalHint" class="goalhint">Choose one of the results above.</p>
+      <div class="row-actions">
+        <button id="applyBtn" class="btn primary" disabled>Apply</button>
+        <button id="chainBtn" class="btn ghost" disabled>Add to chain</button>
+      </div>
+    </section>
+  </aside>
+
+  <section class="stage">
+    <div class="images">
+      <figure class="shot">
+        <figcaption><span>Original</span><span id="origMeta" class="meta"></span></figcaption>
+        <div class="canvas">
+          <img id="origImg" alt="">
+          <div class="empty" id="origEmpty">Upload an image to start</div>
+        </div>
+        <div class="shot-actions">
+          <button id="noiseBtn" class="btn small" disabled>Add noise</button>
+          <select id="noiseKind" class="select small">
+            <option value="salt_pepper">Salt &amp; pepper</option>
+            <option value="gaussian">Gaussian</option>
+          </select>
+          <input id="noiseAmount" class="slider tiny" type="range" min="1" max="30" value="5">
+          <span id="noiseAmountLabel" class="meta">5%</span>
+          <button id="resetBtn" class="btn small ghost" disabled>Reset</button>
+        </div>
+      </figure>
+
+      <figure class="shot">
+        <figcaption><span>Result</span><span id="resMeta" class="meta"></span></figcaption>
+        <div class="canvas">
+          <img id="resImg" alt="">
+          <div class="empty" id="resEmpty">The result appears here</div>
+        </div>
+        <div class="shot-actions">
+          <a id="downloadBtn" class="btn small primary is-disabled" href="#" download>Download result</a>
+          <button id="clearBtn" class="btn small ghost" disabled>Clear result</button>
+        </div>
+      </figure>
+    </div>
+
+    <div class="chainbar">
+      <span class="chain-label">Chain</span>
+      <div id="chainChips" class="chips"><span class="chip muted-chip">no steps yet</span></div>
+      <button id="chainClear" class="btn tiny ghost" disabled>Clear chain</button>
+    </div>
+
+    <div class="report">
+      <div class="report-head">
+        <h3>What the app did</h3>
+        <span id="reportTime" class="badge" hidden></span>
+      </div>
+      <p id="reportEmpty" class="muted">Choose a result on the left, then press Apply.</p>
+      <ol id="reportSteps" class="steps"></ol>
+      <p id="reportNotes" class="notes"></p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap footer">
+  Every filter is hand-written with NumPy loops and kernels, no OpenCV. Uploads larger than
+  {{ max_size }} px are scaled down before processing, and the page says so when it happens.
+</footer>
+
+<div id="toast" class="toast" hidden></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
